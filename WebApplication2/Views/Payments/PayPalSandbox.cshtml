@@ -1,0 +1,39 @@
+﻿@{
+    ViewData["Title"] = "PayPal Sandbox";
+}
+
+<div class="container py-5" style="max-width: 800px;">
+
+    <h2 class="fw-bold mb-4">Pay with PayPal (Sandbox)</h2>
+
+    <div class="alert alert-info shadow-sm">
+        <strong>Sandbox Mode:</strong> Thank You for paying with PayPal, Enjoy your stay at WayHouse!
+    </div>
+
+    <div class="card shadow-sm p-4 mb-4">
+
+        <div class="d-flex align-items-center mb-3">
+            <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png"
+                 style="width: 40px; margin-right: 12px;" />
+            <h4 class="fw-bold mb-0">PayPal Simulation</h4>
+        </div>
+
+        <p class="text-muted">No real PayPal transactions will be created.</p>
+
+        <hr />
+
+        <p><strong>Reservation ID:</strong> @ViewBag.ReservationId</p>
+        <p><strong>Amount:</strong> <span class="text-success fw-bold">EGP @ViewBag.Amount</span></p>
+
+        <form method="post" action="/Payments/PayPalSandboxConfirm">
+            <input type="hidden" name="reservationId" value="@ViewBag.ReservationId" />
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                Confirm PayPal Payment
+            </button>
+        </form>
+
+        <a href="/UserReservations/MyReservations" class="btn btn-secondary w-100 mt-3">
+            Cancel
+        </a>
+    </div>
+</div>

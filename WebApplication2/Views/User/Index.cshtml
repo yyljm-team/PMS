@@ -1,0 +1,506 @@
+﻿@model IEnumerable<WebApplication2.Models.Unit>
+@{
+    ViewData["Title"] = "Available Properties - WayHouse";
+}
+
+<div class="container-fluid units-wrapper py-4">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm p-3 sticky-filters">
+                <h5 class="fw-bold mb-3 text-primary">
+                    <i class="bi bi-funnel"></i> Filters
+                </h5>
+
+                <div class="mb-3">
+                    <label for="searchUnit" class="form-label fw-semibold">Search</label>
+                    <input type="text" id="searchUnit" class="form-control" placeholder="Unit number or keyword...">
+                </div>
+
+                <div class="mb-3">
+                    <label for="filterType" class="form-label fw-semibold">Property Type</label>
+                    <select id="filterType" class="form-select" aria-label="Filter by property type">
+                        <option value="">All Types</option>
+                        @foreach (var type in Model.Select(u => u.Type).Distinct().OrderBy(t => t))
+                        {
+                            <option value="@type">@type</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="filterBranch" class="form-label fw-semibold">Branch</label>
+                    <select id="filterBranch" class="form-select" aria-label="Filter by branch">
+                        <option value="">All Branches</option>
+                        @foreach (var branch in Model.Select(u => u.Branch?.BranchName).Where(b => !string.IsNullOrEmpty(b)).Distinct().OrderBy(b => b))
+                        {
+                            <option value="@branch">@branch</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="filterStatus" class="form-label fw-semibold">Status</label>
+                    <select id="filterStatus" class="form-select" aria-label="Filter by status">
+                        <option value="">All Status</option>
+                        <option value="Available">Available</option>
+                        <option value="Reserved">Reserved</option>
+                        <option value="Occupied">Occupied</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="filterPrice" class="form-label fw-semibold">
+                        Max Price: $<span id="priceValue">500</span>
+                    </label>
+                    <input type="range" id="filterPrice" class="form-range" min="0" max="1000" step="10" aria-label="Maximum price filter">
+                </div>
+
+                <div class="alert alert-info mb-3" role="status">
+                    <small><strong id="resultsCount">0</strong> properties found</small>
+                </div>
+
+                <button id="resetFilters" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-arrow-counterclockwise"></i> Reset Filters
+                </button>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="mb-0">Available Properties</h4>
+                <div class="d-flex align-items-center gap-2">
+                    <label for="sortBy" class="form-label mb-0 me-2">Sort by:</label>
+                    <select id="sortBy" class="form-select form-select-sm" style="width: auto;" aria-label="Sort properties">
+                        <option value="default">Default</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="name-asc">Name: A to Z</option>
+                    </select>
+                </div>
+            </div>
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="row g-4" id="unitsGrid">
+                    @foreach (var unit in Model)
+                    {
+                        <div class="col-md-6 col-xl-4 unit-item">
+                            <div class="card h-100 shadow-sm unit-card"
+                                 data-type="@unit.Type"
+                                 data-price="@unit.PricePerNight"
+                                 data-branch="@(unit.Branch?.BranchName ?? "")"
+                                 data-status="@unit.Status"
+                                 data-name="@unit.UnitNumber.ToLower()">
+                                <div class="position-relative card-image-wrapper">
+                                    <img src="@(unit.ImageUrl != null ? unit.ImageUrl.Split(',')[0] : "https://via.placeholder.com/400x300?text=" + Uri.EscapeDataString(unit.UnitNumber))"
+                                         class="card-img-top"
+                                         alt="@unit.UnitNumber property image"
+                                         loading="lazy"
+                                         onerror="this.src='https://via.placeholder.com/400x300?text=Unit+Image'" />
+
+                                    <div class="unit-overlay d-flex flex-column justify-content-center align-items-center gap-3 p-4">
+                                        @if (unit.Status == "Available")
+                                        {
+                                            <a asp-controller="UserReservations"
+                                               asp-action="Book"
+                                               asp-route-id="@unit.UnitID"
+                                               class="btn btn-primary btn-lg overlay-btn book-btn"
+                                               aria-label="Book @unit.UnitNumber">
+                                                <span class="btn-content">
+                                                    <i class="bi bi-calendar-check-fill me-2"></i>
+                                                    <span class="btn-text">Book Now</span>
+                                                </span>
+                                                <span class="btn-shine"></span>
+                                            </a>
+                                        }
+                                    <a asp-controller="User"
+                                       asp-action="Details"
+                                       asp-route-id="@unit.UnitID"
+                                       class="btn btn-light btn-lg overlay-btn details-btn"
+                                       aria-label="View details for @unit.UnitNumber">
+                                        <span class="btn-content">
+                                            <i class="bi bi-eye-fill me-2"></i>
+                                            <span class="btn-text">View Details</span>
+                                        </span>
+                                        <span class="btn-icon-hover">
+                                            <i class="bi bi-arrow-right-circle-fill"></i>
+                                        </span>
+                                    </a>
+                                </div>
+
+                                <span class="badge position-absolute top-0 end-0 m-2 status-badge
+                                            @(unit.Status == "Available" ? "bg-success" :
+                                                                                unit.Status == "Reserved" ? "bg-warning text-dark" : "bg-danger")">
+                                <i class="bi bi-@(unit.Status == "Available" ? "check-circle-fill" :
+                                                                                             unit.Status == "Reserved" ? "clock-fill" : "x-circle-fill") me-1"></i>
+                                @unit.Status
+                            </span>
+
+                                    <span class="badge bg-dark text-white position-absolute bottom-0 start-0 m-2 fs-6">
+                                        $@unit.PricePerNight <small>/night</small>
+                                    </span>
+                                </div>
+
+                                <div class="card-body">
+                                    <h5 class="card-title fw-bold mb-3">@unit.UnitNumber</h5>
+                                    <p class="mb-2">
+                                        <i class="bi bi-tag-fill text-primary"></i>
+                                        <span class="ms-1">@unit.Type</span>
+                                    </p>
+                                    <p class="mb-0">
+                                        <i class="bi bi-geo-alt-fill text-secondary"></i>
+                                        <span class="ms-1">@(unit.Branch?.BranchName ?? "Branch Not Set")</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                                }
+                </div>
+
+                <div id="noResults" class="text-center py-5" style="display: none;">
+                    <i class="bi bi-search display-4 text-secondary mb-3"></i>
+                    <h3>No Properties Match Your Filters</h3>
+                    <p>Try adjusting your filters to see more results.</p>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="bi bi-inbox display-4 text-secondary mb-3"></i>
+                    <h3>No Available Properties</h3>
+                    <p>Sorry, there are no available properties at the moment. Please check back later.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .units-wrapper {
+        background-color: #f8f9fa;
+        min-height: 100vh;
+    }
+
+    .sticky-filters {
+        position: sticky;
+        top: 20px;
+        max-height: calc(100vh - 40px);
+        overflow-y: auto;
+    }
+
+    .unit-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+        .unit-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+        }
+
+    .card-image-wrapper {
+        height: 250px;
+        overflow: hidden;
+    }
+
+    .card-img-top {
+        height: 100%;
+        width: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .unit-card:hover .card-img-top {
+        transform: scale(1.05);
+    }
+
+    .unit-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 53, 128, 0.85);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        z-index: 10;
+    }
+
+    .unit-card:hover .unit-overlay {
+        opacity: 1;
+    }
+
+    .overlay-btn {
+        position: relative;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+        padding: 16px 40px;
+        transform: translateY(30px);
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        border: none;
+        overflow: hidden;
+        width: 85%;
+        max-width: 280px;
+    }
+
+    .unit-card:hover .overlay-btn {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .overlay-btn:nth-child(1) {
+        transition-delay: 0.15s;
+    }
+
+    .overlay-btn:nth-child(2) {
+        transition-delay: 0.25s;
+    }
+
+    .btn-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .book-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        position: relative;
+    }
+
+    .btn-shine {
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .book-btn:hover {
+        background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+    }
+
+        .book-btn:hover .btn-shine {
+            left: 100%;
+        }
+
+    .book-btn:active {
+        transform: translateY(-2px) scale(1.02);
+    }
+
+    .details-btn {
+        background: white;
+        color: #333;
+        position: relative;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-icon-hover {
+        position: absolute;
+        right: -30px;
+        opacity: 0;
+        transition: all 0.3s ease;
+        font-size: 1.3rem;
+    }
+
+    .details-btn:hover {
+        background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        padding-right: 50px;
+    }
+
+        .details-btn:hover .btn-icon-hover {
+            right: 20px;
+            opacity: 1;
+        }
+
+        .details-btn:hover .btn-content {
+            transform: translateX(-8px);
+        }
+
+    .details-btn:active {
+        transform: translateY(-2px) scale(1.02);
+    }
+
+    .status-badge {
+        font-size: 0.85rem;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-weight: 600;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        backdrop-filter: blur(4px);
+    }
+
+    .unit-item {
+        transition: opacity 0.3s ease;
+    }
+
+        .unit-item.hidden {
+            display: none !important;
+        }
+
+
+</style>
+
+<script>
+    (function() {
+        'use strict';
+
+        let allUnits = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeFilters();
+            attachEventListeners();
+            updateResultsCount();
+        });
+
+        function initializeFilters() {
+            allUnits = Array.from(document.querySelectorAll('.unit-card'));
+            updateMaxPrice();
+        }
+
+        function attachEventListeners() {
+            const filterType = document.getElementById('filterType');
+            const filterBranch = document.getElementById('filterBranch');
+            const filterPrice = document.getElementById('filterPrice');
+            const filterStatus = document.getElementById('filterStatus');
+            const searchUnit = document.getElementById('searchUnit');
+            const sortBy = document.getElementById('sortBy');
+            const resetBtn = document.getElementById('resetFilters');
+
+            filterType?.addEventListener('change', filterUnits);
+            filterBranch?.addEventListener('change', filterUnits);
+            filterStatus?.addEventListener('change', filterUnits);
+            sortBy?.addEventListener('change', sortUnits);
+
+            filterPrice?.addEventListener('input', function() {
+                document.getElementById('priceValue').textContent = this.value;
+                filterUnits();
+            });
+
+            searchUnit?.addEventListener('input', debounce(filterUnits, 300));
+
+            resetBtn?.addEventListener('click', resetFilters);
+        }
+
+        function updateMaxPrice() {
+            let maxPrice = 0;
+            allUnits.forEach(card => {
+                const price = parseInt(card.getAttribute('data-price')) || 0;
+                if (price > maxPrice) maxPrice = price;
+            });
+
+            const filterPrice = document.getElementById('filterPrice');
+            if (filterPrice && maxPrice > 0) {
+                filterPrice.max = maxPrice;
+                filterPrice.value = maxPrice;
+                document.getElementById('priceValue').textContent = maxPrice;
+            }
+        }
+
+        function filterUnits() {
+            const type = document.getElementById('filterType')?.value.toLowerCase() || '';
+            const branch = document.getElementById('filterBranch')?.value.toLowerCase() || '';
+            const status = document.getElementById('filterStatus')?.value.toLowerCase() || '';
+            const price = parseInt(document.getElementById('filterPrice')?.value || 0);
+            const search = document.getElementById('searchUnit')?.value.toLowerCase().trim() || '';
+
+            let visibleCount = 0;
+
+            allUnits.forEach(card => {
+                const cardType = (card.getAttribute('data-type') || '').toLowerCase();
+                const cardBranch = (card.getAttribute('data-branch') || '').toLowerCase();
+                const cardStatus = (card.getAttribute('data-status') || '').toLowerCase();
+                const cardPrice = parseInt(card.getAttribute('data-price')) || 0;
+                const cardName = (card.getAttribute('data-name') || '').toLowerCase();
+
+                const matchesType = type === '' || cardType === type;
+                const matchesBranch = branch === '' || cardBranch === branch;
+                const matchesStatus = status === '' || cardStatus === status;
+                const matchesPrice = cardPrice <= price;
+                const matchesSearch = search === '' || cardName.includes(search) || cardType.includes(search) || cardBranch.includes(search);
+
+                const parent = card.closest('.unit-item');
+                if (matchesType && matchesBranch && matchesStatus && matchesPrice && matchesSearch) {
+                    parent.classList.remove('hidden');
+                    visibleCount++;
+                } else {
+                    parent.classList.add('hidden');
+                }
+            });
+
+            updateResultsCount(visibleCount);
+            toggleNoResults(visibleCount === 0);
+        }
+
+        function sortUnits() {
+            const sortValue = document.getElementById('sortBy')?.value || 'default';
+            const container = document.getElementById('unitsGrid');
+            const items = Array.from(document.querySelectorAll('.unit-item'));
+
+            items.sort((a, b) => {
+                const cardA = a.querySelector('.unit-card');
+                const cardB = b.querySelector('.unit-card');
+
+                switch(sortValue) {
+                    case 'price-asc':
+                        return parseInt(cardA.getAttribute('data-price')) - parseInt(cardB.getAttribute('data-price'));
+                    case 'price-desc':
+                        return parseInt(cardB.getAttribute('data-price')) - parseInt(cardA.getAttribute('data-price'));
+                    case 'name-asc':
+                        return cardA.getAttribute('data-name').localeCompare(cardB.getAttribute('data-name'));
+                    default:
+                        return 0;
+                }
+            });
+
+            items.forEach(item => container.appendChild(item));
+        }
+
+        function resetFilters() {
+            document.getElementById('filterType').value = '';
+            document.getElementById('filterBranch').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('searchUnit').value = '';
+            document.getElementById('sortBy').value = 'default';
+            updateMaxPrice();
+            filterUnits();
+        }
+
+        function updateResultsCount(count) {
+            const resultsCount = document.getElementById('resultsCount');
+            if (resultsCount) {
+                resultsCount.textContent = count !== undefined ? count : allUnits.filter(card => !card.closest('.unit-item').classList.contains('hidden')).length;
+            }
+        }
+
+        function toggleNoResults(show) {
+            const noResults = document.getElementById('noResults');
+            const unitsGrid = document.getElementById('unitsGrid');
+            if (noResults && unitsGrid) {
+                noResults.style.display = show ? 'block' : 'none';
+                unitsGrid.style.display = show ? 'none' : 'flex';
+            }
+        }
+
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), wait);
+            };
+        }
+    })();
+</script>

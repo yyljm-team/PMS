@@ -1,0 +1,472 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using WebApplication2.Models
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - WayHouse</title>
+
+    <link rel="icon" href="~/images/way house logo.png" type="image/x-icon" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site-dark.css" asp-append-version="true" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #003580 0%, #0066cc 100%) !important;
+            box-shadow: 0 4px 12px rgba(0, 53, 128, 0.2);
+            padding: 0.75rem 0;
+        }
+
+        .navbar-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 800;
+            font-size: 1.5rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+            .navbar-brand:hover {
+                transform: scale(1.02);
+                opacity: 0.9;
+            }
+
+            .navbar-brand img {
+                height: 70px; 
+                width: auto;
+                transition: transform 0.3s ease;
+            }
+
+
+            .navbar-brand:hover img {
+                transform: rotate(5deg) scale(1.1);
+            }
+
+        .nav-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-weight: 500;
+            padding: 0.6rem 1rem !important;
+            margin: 0 0.25rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+
+
+            .nav-link i {
+                font-size: 1.1rem;
+            }
+
+            .nav-link:hover {
+                background: rgba(255, 255, 255, 0.15);
+                color: #66b3ff !important;
+                transform: translateY(-2px);
+            }
+
+            .nav-link.active {
+                background: rgba(255, 255, 255, 0.25);
+                color: #003580 !important;
+                font-weight: 600;
+            }
+
+                .nav-link.active::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 10%;
+                    right: 10%;
+                    height: 3px;
+                    background: white;
+                    border-radius: 2px;
+                }
+
+            .nav-link.user-welcome {
+                color: white !important;
+                font-weight: 600;
+                background: rgba(255, 255, 255, 0.15);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+            }
+
+                .nav-link.user-welcome:hover {
+                    background: rgba(255, 255, 255, 0.25);
+                    color: #66b3ff !important;
+                }
+
+        .btn-link.nav-link {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white !important;
+            padding: 0.6rem 1.2rem !important;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+            .btn-link.nav-link:hover {
+                background: rgba(220, 53, 69, 0.2);
+                border-color: #ff6b6b;
+                color: #ffeded !important;
+                transform: translateY(-2px);
+            }
+
+        .nav-item .nav-link[href*="Login"],
+        .nav-item .nav-link[href*="Register"] {
+            background: white;
+            border: 1px solid white;
+            color: #003580 !important;
+            font-weight: 600;
+        }
+
+            .nav-item .nav-link[href*="Login"]:hover,
+            .nav-item .nav-link[href*="Register"]:hover {
+                background: #66b3ff;
+                color: white !important;
+                transform: translateY(-2px);
+                border-color: #66b3ff;
+            }
+
+        main {
+            flex: 1;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+
+        .footer {
+            background: linear-gradient(135deg, #003580 0%, #0066cc 100%) !important;
+            border-top: 3px solid white;
+            padding: 2.5rem 0 1.5rem;
+            margin-top: auto;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .footer-brand {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            flex-wrap: wrap;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .footer-section h6 {
+            color: white;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .footer-section p,
+        .footer-section a {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .footer-section a {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+            .footer-section a:hover {
+                color: #66b3ff;
+                transform: translateX(5px);
+            }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 1.5rem;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+            .footer-social a {
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                background: rgba(255, 255, 255, 0.15);
+                border: 1px solid rgba(255, 255, 255, 0.3);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: white;
+                transition: all 0.3s ease;
+            }
+
+                .footer-social a:hover {
+                    background: #66b3ff;
+                    color: white;
+                    transform: translateY(-3px);
+                    box-shadow: 0 4px 12px rgba(102, 179, 255, 0.4);
+                }
+
+
+
+        .toast-success {
+            background-color: #28a745 !important;
+        }
+
+        .toast-info {
+            background-color: #17a2b8 !important;
+        }
+
+        .toast-warning {
+            background-color: #ffc107 !important;
+        }
+
+        .toast-error {
+            background-color: #dc3545 !important;
+        }
+
+        #toast-container > div {
+            opacity: 0.95;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+            <div class="container-fluid">
+                <a class="navbar-brand" asp-controller="Home" asp-action="Index">
+                    <img src="~/images/way house logo- white.png" alt="WayHouse Logo" />
+                    
+                </a>
+
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")"
+                               asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door-fill"></i>
+                                <span>Home</span>
+                            </a>
+                        </li>
+
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            @if (User.IsInRole("User"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "User" ? "active" : "")"
+                                       asp-controller="User" asp-action="Index">
+                                        <i class="bi bi-building"></i>
+                                        <span>Units</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "UserReservations" ? "active" : "")"
+                                       asp-controller="UserReservations" asp-action="MyReservations">
+                                        <i class="bi bi-calendar-check"></i>
+                                        <span>My Reservations</span>
+                                    </a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Branches" ? "active" : "")"
+                                       asp-controller="Branches" asp-action="Index">
+                                        <i class="bi bi-diagram-3-fill"></i>
+                                        <span>Branches</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Units" ? "active" : "")"
+                                       asp-controller="Units" asp-action="Index">
+                                        <i class="bi bi-building"></i>
+                                        <span>Units</span>
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "AdminReservations" ? "active" : "")"
+                                       asp-controller="AdminReservations" asp-action="Index">
+                                        <i class="bi bi-calendar2-check"></i>
+                                        <span>Reservations</span>
+                                    </a>
+                                </li>
+                            }
+                        }
+                    </ul>
+
+                    <ul class="navbar-nav ms-auto">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var user = await UserManager.GetUserAsync(User);
+                            var fullName = user?.FullName ?? User.Identity.Name;
+
+                            <li class="nav-item">
+                                <span class="nav-link user-welcome">
+                                    <i class="bi bi-person-circle"></i>
+                                    <span>@fullName</span>
+                                </span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-link nav-link">
+                                        <i class="bi bi-box-arrow-right"></i>
+                                        <span>Logout</span>
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Login">
+                                    <i class="bi bi-box-arrow-in-right"></i>
+                                    <span>Login</span>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-controller="Account" asp-action="Register">
+                                    <i class="bi bi-person-plus-fill"></i>
+                                    <span>Register</span>
+                                </a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <div class="footer-brand">WayHouse</div>
+                    <p style="max-width: 300px;">Your trusted partner for premium property rentals and booking solutions.</p>
+                </div>
+
+                <div class="footer-section">
+                    <h6>Quick Links</h6>
+                    <a asp-controller="Home" asp-action="Index">
+                        <i class="bi bi-chevron-right"></i>Home
+                    </a>
+                    @if (User.IsInRole("User"))
+                    {
+                        <a asp-controller="User" asp-action="Index">
+                            <i class="bi bi-chevron-right"></i>Browse Units
+                        </a>
+                        <a asp-controller="UserReservations" asp-action="MyReservations">
+                            <i class="bi bi-chevron-right"></i>My Reservations
+                        </a>
+                    }
+                </div>
+
+                <div class="footer-section">
+                    <h6>Contact Us</h6>
+                    <p>
+                        <i class="bi bi-envelope-fill"></i>
+                        yyljm.team@gmail.com
+                    </p>
+
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; @DateTime.Now.Year. Designed with YYLJM Team <i class="bi bi-heart-fill" style="color: #ff6b6b;"></i></p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        toastr.options = {
+            "closeButton": true,
+            "progressBar": true,
+            "positionClass": "toast-top-right",
+            "timeOut": "3000",
+            "showDuration": "300",
+            "hideDuration": "500"
+        };
+
+        @if (TempData["Success"] != null)
+        {
+                <text>toastr.success("@TempData["Success"]");</text>
+        }
+
+        @if (TempData["AdminWelcome"] != null)
+        {
+                <text>toastr.info("@TempData["AdminWelcome"]");</text>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+                <text>toastr.error("@TempData["Error"]");</text>
+        }
+
+        @if (TempData["Warning"] != null)
+        {
+                <text>toastr.warning("@TempData["Warning"]");</text>
+        }
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                document.querySelector('.navbar').style.boxShadow = '0 6px 20px rgba(0, 53, 128, 0.35)';
+            } else {
+                document.querySelector('.navbar').style.boxShadow = '0 4px 12px rgba(0, 53, 128, 0.2)';
+            }
+        });
+    </script>
+</body>
+</html>

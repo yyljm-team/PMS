@@ -1,0 +1,186 @@
+﻿@model WebApplication2.Models.Payment
+
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+<div class="container py-5" style="max-width: 900px;">
+
+    <h2 class="fw-bold mb-4">Checkout</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <h5 class="fw-bold">Select Payment Method</h5>
+
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="radio" name="method" value="card" checked onclick="togglePayment('card')" />
+                <label class="form-check-label">Credit Card</label>
+            </div>
+
+            <div class="form-check mt-2 d-flex align-items-center">
+                <input class="form-check-input" type="radio" name="method" value="paypal" onclick="togglePayment('paypal')" />
+                <label class="form-check-label d-flex align-items-center ms-2">
+                    <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png"
+                         style="width: 30px; margin-right: 8px;" />
+                    PayPal
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div id="cardSection" class="card shadow-sm mb-4 p-4 animate__animated animate__fadeIn">
+        <h5 class="mb-3 fw-bold">Credit Card Details</h5>
+
+        <div id="cardErrors" class="alert alert-danger d-none animate__animated animate__fadeIn"></div>
+
+        <div class="mb-3">
+            <label class="form-label">Card Number</label>
+            <input type="text" id="cardNumber" class="form-control" placeholder="1234 5678 9012 3456" maxlength="19" />
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Expiration (MM/YY)</label>
+                <input type="text" id="expDate" class="form-control" placeholder="08/27" maxlength="5" />
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">CVC</label>
+                <input type="text" id="cvc" class="form-control" placeholder="123" maxlength="4" />
+            </div>
+        </div>
+
+        <button onclick="validateAndPay()" class="btn btn-primary w-100 py-2 fw-bold">
+            Pay Now ($ @Model.Amount)
+        </button>
+    </div>
+
+    <div id="paypalSection" class="card shadow-sm p-4 mb-4 d-none animate__animated animate__fadeIn">
+        <h5 class="fw-bold mb-3">Pay with PayPal</h5>
+
+        <p class="text-muted">You will be redirected to a simulated PayPal sandbox.</p>
+
+        <button onclick="processPayment('PayPal')"
+                class="btn btn-warning w-100 fw-bold py-2"
+                style="font-size: 1.1rem;">
+            <img src="https://www.paypalobjects.com/webstatic/icon/pp258.png"
+                 style="width: 26px; margin-right: 8px;">
+            Continue with PayPal
+        </button>
+    </div>
+
+    <div class="card shadow-sm p-4 animate__animated animate__fadeIn">
+        <h5 class="fw-bold mb-3">Order Summary</h5>
+        <p><strong>Unit:</strong> @Model.Reservation?.Unit?.UnitNumber</p>
+        <p><strong>Type:</strong> @Model.Reservation?.Unit?.Type</p>
+        <p><strong>Branch:</strong> @Model.Reservation?.Unit?.Branch?.BranchName</p>
+
+        <hr />
+
+        <h4 class="fw-bold">Total: <span class="text-success">$@Model.Amount</span></h4>
+    </div>
+</div>
+
+<div id="processingOverlay" class="processing-overlay d-none">
+    <div class="spinner-border text-light" role="status" style="width: 4rem; height: 4rem;"></div>
+    <p class="text-light fw-bold mt-3 fs-5">Processing payment...</p>
+</div>
+
+<div id="successOverlay" class="success-overlay d-none animate__animated animate__fadeIn">
+    <div class="card p-4 text-center shadow-lg">
+        <h2 class="fw-bold text-success mb-3">Payment Successful!</h2>
+        <p class="text-muted">Redirecting...</p>
+    </div>
+</div>
+
+<style>
+    .processing-overlay, .success-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.75);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+    }
+
+        .success-overlay .card {
+            width: 350px;
+            border-radius: 12px;
+        }
+</style>
+
+<script>
+    function togglePayment(method) {
+        document.getElementById("cardSection").classList.toggle("d-none", method !== "card");
+        document.getElementById("paypalSection").classList.toggle("d-none", method !== "paypal");
+    }
+
+    
+    document.getElementById("cardNumber").addEventListener("input", function () {
+        this.value = this.value
+            .replace(/\D/g, '')
+            .replace(/(.{4})/g, '$1 ')
+            .trim();
+    });
+
+    document.getElementById("expDate").addEventListener("input", function () {
+        this.value = this.value
+            .replace(/\D/g, '')
+            .replace(/(\d{2})(\d{1,2})/, '$1/$2')
+            .slice(0, 5);
+    });
+
+    function validateAndPay() {
+        const num = document.getElementById("cardNumber").value.replace(/\s/g, '');
+        const exp = document.getElementById("expDate").value;
+        const cvc = document.getElementById("cvc").value;
+        const errorBox = document.getElementById("cardErrors");
+
+        let errors = [];
+
+        if (num.length < 16) errors.push("Card number must be 16 digits.");
+        if (!/^\d{2}\/\d{2}$/.test(exp)) errors.push("Expiration date must be MM/YY.");
+        if (cvc.length < 3) errors.push("CVC must be at least 3 digits.");
+
+        if (errors.length > 0) {
+            errorBox.innerHTML = errors.join("<br>");
+            errorBox.classList.remove("d-none");
+            return;
+        }
+
+        errorBox.classList.add("d-none");
+        processPayment("Credit Card");
+    }
+
+   
+    function processPayment(method) {
+        document.getElementById("processingOverlay").classList.remove("d-none");
+
+        setTimeout(() => {
+            document.getElementById("processingOverlay").classList.add("d-none");
+            document.getElementById("successOverlay").classList.remove("d-none");
+
+            setTimeout(() => {
+                const form = document.createElement("form");
+                form.method = "POST";
+                form.action = `/Payments/Pay?reservationId=@Model.ReservationID`;
+
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = "paymentMethod";
+                input.value = method;
+
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }, 1500);
+        }, 2000);
+    }
+</script>

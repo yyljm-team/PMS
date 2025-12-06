@@ -1,0 +1,69 @@
+﻿@model WebApplication2.Models.Unit
+
+<h1 class="alert alert-warning text-center display-6 fw-bold">
+    <i class="bi bi-pencil-square me-2"></i> Edit Unit
+</h1>
+
+<div class="row justify-content-center">
+    <form class="col-lg-5 col-md-7 col-sm-10" method="post" asp-action="Edit" enctype="multipart/form-data">
+        <input type="hidden" asp-for="UnitID" />
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Unit Number</label>
+            <input asp-for="UnitNumber" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Type</label>
+            <input asp-for="Type" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Price Per Night</label>
+            <input asp-for="PricePerNight" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Status</label>
+            <input asp-for="Status" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Branch</label>
+            <select asp-for="BranchID" asp-items="ViewBag.Branches" class="form-select"></select>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+        {
+            var images = Model.ImageUrl.Split(',');
+            <label class="form-label fw-semibold">Current Images</label>
+            <div class="mb-3 d-flex flex-wrap gap-4">
+                @foreach (var img in images)
+                {
+                    <div class="text-center">
+                        <img src="@img.Trim()" class="img-thumbnail mb-1" style="width:100px; height:100px; object-fit:cover;" />
+                        <div>
+                            <input type="checkbox" name="imagesToDelete" value="@img" />
+                            <small>Delete</small>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Add More Images</label>
+            <input type="file" name="newImages" multiple class="form-control" />
+        </div>
+
+        <div class="d-flex gap-2 mt-4">
+            <button type="submit" class="btn btn-primary flex-fill">
+                <i class="bi bi-save me-1"></i> Save Changes
+            </button>
+            <a asp-action="Index" class="btn btn-secondary flex-fill">
+                <i class="bi bi-arrow-left-circle me-1"></i> Back
+            </a>
+        </div>
+    </form>
+</div>

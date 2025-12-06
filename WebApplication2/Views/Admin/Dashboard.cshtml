@@ -1,0 +1,68 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<h1 class="mb-4 text-success"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h1>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Branches</h5>
+                <p class="card-text fs-3">@ViewBag.TotalBranches</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Units</h5>
+                <p class="card-text fs-3">@ViewBag.TotalUnits</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Total Reservations</h5>
+                <p class="card-text fs-3">@ViewBag.TotalReservations</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Latest Reservations</h3>
+@if (ViewBag.LatestReservations != null && ((IEnumerable<WebApplication2.Models.Reservation>)ViewBag.LatestReservations).Any())
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Unit</th>
+                <th>Branch</th>
+                <th>Check-In</th>
+                <th>Check-Out</th>
+                <th>Total Amount</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in ViewBag.LatestReservations)
+            {
+                <tr>
+                    <td>@r.ReservationID</td>
+                    <td>@r.Unit?.UnitNumber</td>
+                    <td>@r.Unit?.Branch?.BranchName</td>
+                    <td>@r.CheckInDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.CheckOutDate.ToString("yyyy-MM-dd")</td>
+                    <td>@r.TotalAmount.ToString("C")</td>
+                    <td>@r.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <div class="alert alert-info">No recent reservations.</div>
+}

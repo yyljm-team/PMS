@@ -1,0 +1,118 @@
+﻿@model IEnumerable<WebApplication2.Models.Reservation>
+@{
+    ViewData["Title"] = "Reservations";
+}
+
+<div class="admin-reservations-wrapper">
+    <h2 class="mb-4 fw-bold">
+        <i class="bi bi-card-checklist me-2"></i>All Reservations
+    </h2>
+
+    <!-- FILTER + SEARCH -->
+    <form method="get" class="row g-3 mb-4">
+
+        <!-- Search -->
+        <div class="col-md-4">
+            <input type="text"
+                   name="search"
+                   value="@ViewBag.Search"
+                   class="form-control"
+                   placeholder="Search by user name or email..." />
+        </div>
+
+        <!-- Status Filter -->
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Reserved" selected="@(ViewBag.Status == "Reserved")">Reserved</option>
+                <option value="Paid" selected="@(ViewBag.Status == "Paid")">Paid</option>
+            </select>
+        </div>
+
+        <!-- Search Button -->
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                <i class="bi bi-search"></i> Search
+            </button>
+        </div>
+
+        <!-- Clear -->
+        <div class="col-md-2">
+            <a href="/AdminReservations" class="btn btn-secondary w-100">
+                Clear
+            </a>
+        </div>
+    </form>
+
+    <!-- TABLE -->
+    <table class="table table-striped table-bordered align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>Unit</th>
+                <th>Type</th>
+                <th>Branch</th>
+
+                <!-- Sort by Guest Name -->
+                <th>
+                    <a href="?search=@ViewBag.Search&status=@ViewBag.Status&sortOrder=@(ViewBag.SortOrder == "name_asc" ? "name_desc" : "name_asc")"
+                       class="text-white text-decoration-none">
+                        Guest
+                        @if (ViewBag.SortOrder == "name_asc") { <i class="bi bi-arrow-up-short"></i> }
+                        else if (ViewBag.SortOrder == "name_desc") { <i class="bi bi-arrow-down-short"></i> }
+                    </a>
+                </th>
+
+                <th>Email</th>
+
+                <!-- Sort by Check-In Date -->
+                <th>
+                    <a href="?search=@ViewBag.Search&status=@ViewBag.Status&sortOrder=@(ViewBag.SortOrder == "date_asc" ? "date_desc" : "date_asc")"
+                       class="text-white text-decoration-none">
+                        Check-In
+                        @if (ViewBag.SortOrder == "date_asc") { <i class="bi bi-arrow-up-short"></i> }
+                        else if (ViewBag.SortOrder == "date_desc") { <i class="bi bi-arrow-down-short"></i> }
+                    </a>
+                </th>
+
+                <th>Check-Out</th>
+
+                <!-- Sort by Total Amount -->
+                <th>
+                    <a href="?search=@ViewBag.Search&status=@ViewBag.Status&sortOrder=@(ViewBag.SortOrder == "amount_asc" ? "amount_desc" : "amount_asc")"
+                       class="text-white text-decoration-none">
+                        Total Paid
+                        @if (ViewBag.SortOrder == "amount_asc") { <i class="bi bi-arrow-up-short"></i> }
+                        else if (ViewBag.SortOrder == "amount_desc") { <i class="bi bi-arrow-down-short"></i> }
+                    </a>
+                </th>
+
+                <th>Status</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Unit?.UnitNumber</td>
+                    <td>@r.Unit?.Type</td>
+                    <td>@r.Unit?.Branch?.BranchName</td>
+                    <td>@r.User?.FullName</td>
+                    <td>@r.User?.Email</td>
+                    <td>@r.CheckInDate.ToShortDateString()</td>
+                    <td>@r.CheckOutDate.ToShortDateString()</td>
+                    <td>
+                        EGP @((r.Payments?.Sum(p => p.Amount) ?? 0).ToString("N2"))
+                    </td>
+                    <td>@r.Status</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<style>
+    .admin-reservations-wrapper {
+        padding: 2rem 0;
+    }
+</style>

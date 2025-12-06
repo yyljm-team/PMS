@@ -1,0 +1,54 @@
+﻿@model WebApplication2.Models.Unit
+
+<h1 class="alert alert-danger text-center display-6 fw-bold">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> Are you sure you want to delete this Unit?
+</h1>
+
+<div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7 col-sm-10">
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Unit Number</label>
+            <input class="form-control" value="@Model.UnitNumber" readonly />
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Type</label>
+            <input class="form-control" value="@Model.Type" readonly />
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Price Per Night</label>
+            <input class="form-control" value="@Model.PricePerNight.ToString("C")" readonly />
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Status</label>
+            <input class="form-control" value="@Model.Status" readonly />
+        </div>
+        <div class="mb-3">
+            <label class="form-label fw-semibold">Branch</label>
+            <input class="form-control" value="@Model.Branch?.BranchName" readonly />
+        </div>
+
+        @if (Model.Reservations != null && Model.Reservations.Any())
+        {
+            <div class="alert alert-warning">
+                This unit cannot be deleted because it is linked to @Model.Reservations.Count() reservations.
+            </div>
+            <a asp-action="Index" class="btn btn-secondary w-100">
+                <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+            </a>
+        }
+        else
+        {
+            <form method="post" asp-action="Delete">
+                <input type="hidden" asp-for="UnitID" />
+                <div class="d-flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-danger flex-fill">
+                        <i class="bi bi-trash-fill me-1"></i> Confirm Delete
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary flex-fill">
+                        <i class="bi bi-arrow-left-circle me-1"></i> Back to List
+                    </a>
+                </div>
+            </form>
+        }
+    </div>
+</div>

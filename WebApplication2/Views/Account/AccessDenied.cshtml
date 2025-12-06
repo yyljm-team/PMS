@@ -1,0 +1,10 @@
+﻿@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<h2>Access Denied</h2>
+<p>You do not have permission to access this page.</p>
+<form asp-action="Logout" method="post">
+    @Html.AntiForgeryToken()
+    <button type="submit" class="btn btn-primary mt-2">Back to Login</button>
+</form>

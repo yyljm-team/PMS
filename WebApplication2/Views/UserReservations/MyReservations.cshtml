@@ -1,0 +1,100 @@
+﻿@model IEnumerable<WebApplication2.Models.Reservation>
+@{
+    ViewData["Title"] = "My Reservations";
+}
+
+<div class="user-reservations-wrapper">
+    <h2>My Reservations</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="reservations-grid">
+            @foreach (var r in Model)
+            {
+                <div class="reservation-card">
+                    <img src="@(r.Unit.ImageUrl != null
+                                                                          ? r.Unit.ImageUrl.Split(',')[0]
+                                                                          : "https://via.placeholder.com/400x300")"
+                 class="unit-image"
+                 alt="@r.Unit.UnitNumber" />
+
+                    <div class="reservation-body">
+                        <h4>@r.Unit.UnitNumber</h4>
+                        <p>Type: @r.Unit.Type</p>
+                        <p>Branch: @(r.Unit.Branch?.BranchName ?? "Not Set")</p>
+                        <p>Check-In: @r.CheckInDate.ToShortDateString()</p>
+                        <p>Check-Out: @r.CheckOutDate.ToShortDateString()</p>
+                        <p>
+                            Status:
+                            <span class="badge @(r.Status == "Reserved" ? "bg-success"
+                                                                                           : (r.Status == "Cancelled" ? "bg-secondary"
+                                                                                           : (r.Status == "PAID" ? "bg-primary" : "bg-warning")))">
+                        @r.Status
+                    </span>
+                </p>
+
+                @if (
+                                r.Status?.Trim().ToLower() == "reserved" ||
+                                r.Status?.Trim().ToLower() == "paid"
+                                )
+                        {
+                            <form asp-action="CancelReservation" method="post" style="margin-top: 0.5rem;">
+                                <input type="hidden" name="reservationId" value="@r.ReservationID" />
+                                <button type="submit" class="btn btn-danger btn-sm">Cancel Reservation</button>
+                            </form>
+                        }
+
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>You have no reservations yet.</p>
+    }
+</div>
+
+<style>
+    .user-reservations-wrapper {
+        padding: 3rem 0;
+    }
+
+    .reservations-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+    }
+
+    .reservation-card {
+        border: 1px solid #ddd;
+        border-radius: 0.5rem;
+        overflow: hidden;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .unit-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 0.5rem 0.5rem 0 0;
+    }
+
+    .reservation-body {
+        padding: 1rem;
+    }
+
+    .btn-sm {
+        padding: 0.25rem 0.5rem;
+        font-size: 0.8rem;
+    }
+</style>

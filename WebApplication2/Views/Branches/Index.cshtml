@@ -1,0 +1,76 @@
+﻿@model IEnumerable<WebApplication2.Models.Branch>
+
+@{
+    ViewData["Title"] = "Branches List";
+}
+
+<div class="d-flex justify-content-between align-items-center my-4">
+    <h1 class="mb-0">
+        <i class="bi bi-building me-2 text-success"></i> Branches List
+    </h1>
+    <a asp-action="Create" class="btn btn-success fw-bold">
+        <i class="bi bi-plus-circle me-1"></i> Create New Branch
+    </a>
+</div>
+
+<form method="get" asp-action="Index" class="mb-3 col-lg-4 col-md-6 col-sm-12">
+    <div class="input-group shadow-sm">
+        <input type="text" name="search" value="@ViewBag.CurrentSearch"
+               class="form-control" placeholder="Search by branch name..." />
+        <button type="submit" class="btn btn-secondary">
+            <i class="bi bi-search"></i>
+        </button>
+    </div>
+</form>
+
+@if (Model.Any())
+{
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-hover align-middle mb-0">
+            <caption class="caption-top text-center fs-4 fw-bold">
+                <i class="bi bi-list-ul me-1"></i> All Branches
+            </caption>
+            <thead class="table-dark">
+                <tr>
+                    <th><i class="bi bi-hash"></i> ID</th>
+                    <th><i class="bi bi-building"></i> Branch Name</th>
+                    <th><i class="bi bi-geo-alt-fill"></i> Location</th>
+                    <th><i class="bi bi-telephone-fill"></i> Phone</th>
+                    <th class="text-center"><i class="bi bi-gear"></i> Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var branch in Model)
+                {
+                    <tr>
+                        <td>@branch.BranchID</td>
+                        <td>@branch.BranchName</td>
+                        <td>@branch.Location</td>
+                        <td>@branch.Phone</td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@branch.BranchID"
+                               class="btn btn-info btn-sm me-1" title="View Details">
+                                <i class="bi bi-eye-fill"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@branch.BranchID"
+                               class="btn btn-warning btn-sm me-1" title="Edit Branch">
+                                <i class="bi bi-pencil-square"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@branch.BranchID"
+                               class="btn btn-danger btn-sm" title="Delete Branch">
+                                <i class="bi bi-trash-fill"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-danger d-flex align-items-center justify-content-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        There are no branches to display.
+    </div>
+}
